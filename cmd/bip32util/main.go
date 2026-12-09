@@ -11,7 +11,7 @@ import (
 	"github.com/cryptogarageinc/pkcs11/cmd/bip32util/internal/pkg/log"
 	"github.com/cryptogarageinc/pkcs11/cmd/bip32util/internal/pkg/zapcontext"
 
-	env "github.com/caarlos0/env/v10"
+	env "github.com/caarlos0/env/v11"
 	"github.com/joho/godotenv"
 	"go.uber.org/zap"
 )
