@@ -860,7 +860,7 @@ func (p *pkcs11Api) ImportXpriv(
 		return 0, errors.Wrap(err, "ImportXpriv failed")
 	}
 
-	mechanisms := GetMechanismSimple(pkcs11.CKM_AES_KEY_WRAP)
+	mechanisms := GetMechanismSimple(pkcs11.CKM_AES_KWP)
 	if err := p.pkcs11Obj.EncryptInit(session, mechanisms, wrappingKey); err != nil {
 		logError(ctx, "ImportXpriv.EncryptInit", err)
 		return 0, errors.Wrap(err, "ImportXpriv failed")
@@ -874,7 +874,11 @@ func (p *pkcs11Api) ImportXpriv(
 	if label != "" {
 		xprivToken = true
 	}
-	keyTemplate := p.getMasterXprivTemplate(label, xprivToken, canExport)
+	// C_UnwrapKey requires the class and key type (BIP32) to decode the serialized key.
+	keyTemplate := append([]*pkcs11.Attribute{
+		pkcs11.NewAttribute(pkcs11.CKA_CLASS, pkcs11.CKO_PRIVATE_KEY),
+		pkcs11.NewAttribute(pkcs11.CKA_KEY_TYPE, pkcs11.CKK_BIP32),
+	}, p.getMasterXprivTemplate(label, xprivToken, canExport)...)
 	xprivHandle, err = p.pkcs11Obj.UnwrapKey(
 		session, mechanisms, wrappingKey, encrypted, keyTemplate)
 	if err != nil {
@@ -897,7 +901,7 @@ func (p *pkcs11Api) ExportXpriv(
 		return "", errors.Wrap(err, "ExportXpriv failed")
 	}
 
-	mechanisms := GetMechanismSimple(pkcs11.CKM_AES_KEY_WRAP)
+	mechanisms := GetMechanismSimple(pkcs11.CKM_AES_KWP)
 	wrappedKeyBytes, err := p.pkcs11Obj.WrapKey(
 		session, mechanisms, wrappingKey, xprivHandle)
 	if err != nil {

@@ -4,3 +4,4 @@ test_db/*/*.lock
 .bin/
 apis/pkcs11/test_db/*/generation
 apis/pkcs11/test_db/*/*.lock
+pkcs11.code-workspace
